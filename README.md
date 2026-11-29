@@ -139,7 +139,7 @@ On a book ten times denser (60,000 policies), coincidental matches are common (1
 
 ## Status
 
-Version 0.2, alpha. The API may change before 1.0. CI runs on Python 3.10 to 3.13. Five files and 380,000 rows take about 10 seconds on a laptop. If `tieback` gets a join wrong on your data, the most useful report is an issue describing the column shapes, not the data.
+Version 0.2, alpha. The API may change before 1.0. CI runs on Python 3.9 to 3.13. Five files and 380,000 rows take about 10 seconds on a laptop. If `tieback` gets a join wrong on your data, the most useful report is an issue describing the column shapes, not the data.
 
 ## Who made this
 
