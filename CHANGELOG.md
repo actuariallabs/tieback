@@ -2,7 +2,7 @@
 
 Every change that affects what `tieback` joins, corrects, reports or ties is listed here, newest first. Versions follow [semantic versioning](https://semver.org): before 1.0, a minor version may change the API, and the entry says how.
 
-## 0.2.1 (unreleased)
+## 0.2.1 (2026-11-30)
 
 ### Fixed
 
