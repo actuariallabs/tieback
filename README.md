@@ -151,6 +151,6 @@ We release as open source the parts of the actuarial workflow that every team ne
 
 ## Who made this
 
-[Actuarial Labs](https://actuariallabs.com) is an actuarial science research lab. Pia, our frontier actuarial reasoning model, reasons through insurance and risk problems from first principles, executes deterministic code, and verifies mathematical and reconciliation invariants before it surfaces a trade-off. `tieback` is the reconciliation layer Pia works alongside, released on its own because every pricing, reserving and data team needs it.
+[Actuarial Labs](https://actuariallabs.com) is an actuarial science research lab. `tieback` is the reconciliation step from [Workspace](https://actuariallabs.com/workspace), released on its own because every pricing, reserving and data team needs it.
 
 Apache 2.0.
