@@ -3,13 +3,14 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Each version in the official Python image: the runner's own Python builds drop versions
+    # at end of life (3.9 is gone from Ubuntu 26.04), and tieback still supports 3.9.
+    container: python:${{ matrix.python }}-slim
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
       - run: pytest -q
