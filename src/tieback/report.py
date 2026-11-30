@@ -48,6 +48,9 @@ def _step_lines(step: Step) -> list[str]:
     ok = sum(parts) == t.get("units_in_file") and t.get("units_attached") == t.get("units_in_table")
     out.append(f"    {unit}: {_n(t.get('units_in_file'))} in file = {_n(parts[0])} attached + {_n(parts[1])} no matching key"
                f" + {_n(parts[2])} outside every term + {_n(parts[3])} ambiguous  {_mark(ok)}")
+    if t.get("units_split"):
+        out.append(f"    {_n(t['units_split'])} {unit} have rows in more than one place (one attached, another not):"
+                   f" each is counted once, where it first attached; amounts are counted row by row.")
     for col, a in (t.get("amounts") or {}).items():
         unattached = a.get("no_key", 0) + a.get("outside_window", 0) + a.get("ambiguous", 0)
         ok = _close(a["in_file"], a["in_table"] + unattached) and _close(a.get("attached", 0), a["in_table"])

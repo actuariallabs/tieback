@@ -31,6 +31,7 @@ tieback = "tieback.cli:main"
 Homepage = "https://actuariallabs.com"
 Source = "https://github.com/actuariallabs/tieback"
 Issues = "https://github.com/actuariallabs/tieback/issues"
+Changelog = "https://github.com/actuariallabs/tieback/blob/main/CHANGELOG.md"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

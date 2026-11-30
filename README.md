@@ -133,13 +133,21 @@ Options:
 
 The demo book is generated with every problem above planted, and the tests check `tieback` against what was planted, not against its own report.
 
-Over four random books with about 50 planted typos, every typo in the exposure file and 26 of 32 swapped digits in the claims file were corrected, and 2 of 38 applied corrections were wrong. Both were claims on missing policies that sat, by chance, one swap from a real policy whose vehicle and dates fit. On those books, the chance check estimated about one wrong correction per book.
+Over 30 random books of 300 to 5,000 policies, every book tied: rows, exposure, claim counts and amounts. `tieback` corrected 300 of 449 planted typos, and 3 of the 303 corrections it applied were wrong, against 8.2 the chance check expected. The typos it did not correct were listed as likely typos or as unmatched. A wrong correction is a claim on a missing policy that sits, by chance, one keystroke from a real policy whose vehicle and dates fit.
 
-On a book ten times denser (60,000 policies), coincidental matches are common (12.5%), and `tieback` declined to correct and listed the candidates instead. That is the intended behaviour: on dense numbering, keys and dates alone cannot vouch for a correction.
+On a book ten times denser (60,000 policies), coincidental matches are common (12.5%), and `tieback` declined to correct and listed the 41 candidates instead. That is the intended behaviour: on dense numbering, keys and dates alone cannot vouch for a correction.
+
+On a real public book, freMTPL2 (678,013 policies and 26,639 claim rows, French motor), `tieback`'s join matches an independent join exactly: 26,444 claim rows attached for 59,909,216.50, and 195 listed because their policy is not in the file. It takes about 10 seconds.
 
 ## Status
 
-Version 0.2, alpha. The API may change before 1.0. CI runs on Python 3.9 to 3.13. Five files and 380,000 rows take about 10 seconds on a laptop. If `tieback` gets a join wrong on your data, the most useful report is an issue describing the column shapes, not the data.
+Version 0.2, alpha. The API may change before 1.0, and every change is listed in [CHANGELOG.md](CHANGELOG.md). CI runs on Python 3.9 to 3.13. Five files with 377,000 exposure rows (985,000 rows in all) take about 25 seconds on a laptop. It reads CSV or Parquet; text files may be comma, semicolon (with decimal commas), tab or pipe separated, in UTF-8 or Windows-1252. If `tieback` gets a join wrong on your data, the most useful report is an issue describing the column shapes, not the data.
+
+## Why it is open source
+
+In our experience, most of the time on an actuarial project goes into getting the data right, long before a model is fit: joining extracts from systems that disagree, and proving that nothing was lost or counted twice. Every team rebuilds that work, and a mistake made there passes into the rates without raising an error.
+
+We release as open source the parts of the actuarial workflow that every team needs and no team should have to rebuild. Reconciliation is the first.
 
 ## Who made this
 

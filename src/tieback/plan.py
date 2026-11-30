@@ -547,6 +547,25 @@ def _rollup_status(cur: pl.DataFrame, other: pl.DataFrame, step: Step, group: bo
     return o, assigned, keyed_only
 
 
+_PLACES = ("attached", "ambiguous", "outside_window", "no_key")  # where a unit is counted, first match wins
+
+
+def _unit_counts(o: pl.DataFrame, unit: str | None) -> dict:
+    """How many units (claims, or rows when there is no id) are in the file, and where each one
+    went. A unit whose rows went to different places (one coverage attached, another with no
+    matching key) is counted once, in the first place it reached, and also as split: counting
+    it in every place it touched would make the parts add up to more than the file."""
+    if not unit:
+        return {"units_in_file": o.height,
+                **{f"units_{s}": int((o["__status"] == s).sum()) for s in _PLACES}, "units_split": 0}
+    rank = {s: i for i, s in enumerate(_PLACES)}
+    g = (o.with_columns(pl.col("__status").replace_strict(rank, return_dtype=pl.Int8).alias("__r"))
+          .group_by(unit).agg(pl.col("__r").min().alias("first"), pl.col("__r").n_unique().alias("places")))
+    return {"units_in_file": g.height,
+            **{f"units_{s}": int((g["first"] == i).sum()) for s, i in rank.items()},
+            "units_split": int((g["places"] > 1).sum())}
+
+
 def _attach_rollup(cur: pl.DataFrame, other: pl.DataFrame, step: Step) -> pl.DataFrame:
     o, assigned, _ = _rollup_status(cur, other, step)
     unit = step.count_of
@@ -560,15 +579,11 @@ def _attach_rollup(cur: pl.DataFrame, other: pl.DataFrame, step: Step) -> pl.Dat
     out = out.with_columns([pl.col(c).fill_null(0) for c in generated])
     step.added_columns = generated
 
-    def units(frame: pl.DataFrame) -> int:
-        return frame[unit].n_unique() if unit else frame.height
-
     by = {s: o.filter(pl.col("__status") == s) for s in ("attached", "no_key", "outside_window", "ambiguous")}
     step.totals = {
         "base_rows_before": cur.height, "base_rows_after": out.height,
         "other_rows": other.height, "unit": unit or "row",
-        "units_in_file": units(o),
-        **{f"units_{s}": units(f) for s, f in by.items()},
+        **_unit_counts(o, unit),
         "units_in_table": int(out[step.count_column].sum()),
         "amounts": {
             c: {"in_file": float(o[c].sum() or 0.0),
@@ -618,7 +633,13 @@ def _assemble(tables, exposure_hints, count_column, repair, controls):
             # they only coincide.
             cands = detect_join_keys(_no_dates(cur), _no_dates(other)).candidates[:3]
             if not cands:
-                reasons_failed[name] = "No column shares values with the table built so far."
+                if other.height == 0:
+                    reasons_failed[name] = f"{name} has column names but no rows."
+                elif other.width == 1:
+                    reasons_failed[name] = (f"{name} was read as a single column ({other.columns[0][:60]!r}): "
+                                            "its separator was probably not recognised.")
+                else:
+                    reasons_failed[name] = "No column shares values with the table built so far."
                 continue
             best = None
             for c, aim in ((c, aim) for c in cands for aim in ("lookup", "rollup", "group")):
@@ -766,16 +787,12 @@ def _attach_group(cur: pl.DataFrame, other: pl.DataFrame, step: Step, exposure: 
     if not cols or step.count_column not in generated:
         step.count_column = None
 
-    def units(frame: pl.DataFrame) -> int:
-        return frame[unit].n_unique() if unit else frame.height
-
     by = {s: o.filter(pl.col("__status") == s) for s in ("attached", "no_key", "outside_window", "ambiguous")}
     step.totals = {
         "base_rows_before": cur.height, "base_rows_after": out.height,
         "other_rows": other.height, "unit": unit or "row", "grain": "group",
         "groups": per_g.height, "rows_per_group": round(bg.height / max(per_g.height, 1), 2),
-        "units_in_file": units(o),
-        **{f"units_{s}": units(f) for s, f in by.items()},
+        **_unit_counts(o, unit),
         "units_in_table": int(per_g["__n"].sum() or 0),
         "amounts": {
             c: {"in_file": float(o[c].sum() or 0.0),
